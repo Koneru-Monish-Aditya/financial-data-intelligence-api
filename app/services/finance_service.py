@@ -51,3 +51,30 @@ async def get_company_profile(symbol: str):
         "pe_ratio": float(data["PERatio"]),
         "eps": float(data["EPS"]),
     }
+
+async def get_historical_data(symbol: str):
+    url = (
+            f"{BASE_URL}"
+            f"?function=TIME_SERIES_DAILY"
+            f"&symbol={symbol}"
+            f"&apikey={AV_API_KEY}"
+        )
+    async with httpx.AsyncClient() as client:
+            response = await client.get(url)
+
+    data = response.json()
+    daily_data = data["Time Series (Daily)"]
+    result = []
+
+    for date, values in list(daily_data.items())[:30]:  # Get last 30 days  
+        result.append(
+            {
+                "date": date,
+                "open": float(values["1. open"]),
+                "high": float(values["2. high"]),
+                "low": float(values["3. low"]),
+                "close": float(values["4. close"]),
+                "volume": int(values["5. volume"]),
+            })
+
+    return result
