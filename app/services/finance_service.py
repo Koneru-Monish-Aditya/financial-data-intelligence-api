@@ -20,10 +20,34 @@ async def get_stock_quote(symbol: str):
         "open": data["02. open"],
         "high": data["03. high"],
         "low": data["04. low"],
-        "price": data["05. price"],
-        "volume": data["06. volume"],
+        "price": float(data["05. price"]),
+        "volume": int(data["06. volume"]),
         "latest_trading_day": data["07. latest trading day"],
         "previous_close": data["08. previous close"],
         "change": data["09. change"],
         "change_percent": data["10. change percent"],
         }
+
+async def get_company_profile(symbol: str):
+    url = (
+        f"{BASE_URL}"
+        f"?function=OVERVIEW"
+        f"&symbol={symbol}"
+        f"&apikey={AV_API_KEY}"
+        )
+    async with httpx.AsyncClient() as client:
+        response = await client.get(url)
+
+    data = response.json()
+
+    return {
+        "symbol": data["Symbol"],
+        "name": data["Name"],
+        "description": data["Description"],
+        "sector": data["Sector"],
+        "industry": data["Industry"],
+        "country": data["Country"],
+        "market_capitalization": int(data["MarketCapitalization"]),
+        "pe_ratio": float(data["PERatio"]),
+        "eps": float(data["EPS"]),
+    }

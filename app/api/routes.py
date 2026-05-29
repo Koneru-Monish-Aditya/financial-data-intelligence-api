@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from app.services.finance_service import get_stock_quote
+from app.services.finance_service import get_company_profile
 
 router = APIRouter()
 
@@ -7,7 +7,7 @@ router = APIRouter()
 def health():
     return{"status": "ok"}
 
-@router.get("/stock/{symbol}")
-async def stock(symbol: str):
-    data = await get_stock_quote(symbol)
+@router.get("/company/{symbol}")
+async def company(symbol: str):
+    data = await get_company_profile(symbol)
     return data    
