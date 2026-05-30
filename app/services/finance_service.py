@@ -1,7 +1,15 @@
 import httpx
+from fastapi import HTTPException
 from app.core.config import AV_API_KEY
 
 BASE_URL = "https://www.alphavantage.co/query"
+
+def validate_symbol(data): #if not in data changed to this, because for historical data, the error message is in a different format.
+    if "Error Message" in data:
+        raise HTTPException(
+            status_code=404,
+            detail="Stock symbol not found"
+        )
 
 async def get_stock_quote(symbol: str):
     url = (
@@ -14,6 +22,8 @@ async def get_stock_quote(symbol: str):
         response = await client.get(url)
 
     data = response.json()["Global Quote"]
+    
+    validate_symbol(data)
 
     return {
         "symbol": data["01. symbol"],
@@ -40,6 +50,8 @@ async def get_company_profile(symbol: str):
 
     data = response.json()
 
+    validate_symbol(data)
+
     return {
         "symbol": data["Symbol"],
         "name": data["Name"],
@@ -63,6 +75,10 @@ async def get_historical_data(symbol: str):
             response = await client.get(url)
 
     data = response.json()
+    print(response.json())
+
+    validate_symbol(data)
+    
     daily_data = data["Time Series (Daily)"]
     result = []
 
@@ -78,3 +94,33 @@ async def get_historical_data(symbol: str):
             })
 
     return result
+
+async def get_analytics(symbol: str):
+    historical_data = await get_historical_data(symbol)   #We are reusing our own service. Not calling Alpha Vantage again.
+    
+    close_prices = []
+    
+    for data in historical_data:
+        close_prices.append(data["close"])
+    
+    current_close = close_prices[0]    
+
+    high_price = max(close_prices)
+
+    low_price = min(close_prices)
+
+    average_close = sum(close_prices) / len(close_prices)
+
+    oldest_close = close_prices[-1]
+
+    return_percent = ((current_close - oldest_close)/ oldest_close) * 100
+
+    return {
+    "symbol": symbol,
+    "current_close": round(current_close, 2),
+    "30_day_high": round(high_price, 2),
+    "30_day_low": round(low_price, 2),
+    "average_close": round(average_close, 2),
+    "return_percent": round(return_percent, 2),
+            }
+

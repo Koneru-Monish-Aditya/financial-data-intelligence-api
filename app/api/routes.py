@@ -4,6 +4,7 @@ from app.services.finance_service import (
     get_stock_quote,
     get_company_profile,
     get_historical_data,
+    get_analytics,
 )
 
 router = APIRouter()
@@ -30,3 +31,8 @@ async def company(symbol: str):
 async def historical(symbol: str):
     data = await get_historical_data(symbol)
     return data
+
+@router.get("/analytics/{symbol}")
+async def analytics(symbol: str):
+    data = await get_analytics(symbol)
+    return data    
