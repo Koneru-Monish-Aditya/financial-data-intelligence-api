@@ -1,3 +1,5 @@
+<img width="2474" height="1642" alt="image" src="https://github.com/user-attachments/assets/e518bb6c-3a7c-45aa-a9ff-3c51feecb95d" />
+
 # Financial Data Intelligence API
 
 A FastAPI-based financial data service that provides stock quotes, company information, historical market data, and basic financial analytics.
